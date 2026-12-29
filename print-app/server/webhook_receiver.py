@@ -188,6 +188,8 @@ EXCEL_COLUMNS = {
     "package_count": "מספר אריזות בקרטון",
     "passover": "פסח",
 }
+# עמודה לא חובה: "כן" = המוצר נמכר רק בקרטון סגור, והאפליקציה עוברת אוטומטית למדבקת קרטון
+CARTONS_ONLY_COLUMN = "קרטונים בלבד"
 
 # ---------------------------------------------------------------
 # יומן עבודות קבוע (SQLite) - מונע הדפסה כפולה גם אחרי הפעלה מחדש
@@ -422,7 +424,7 @@ def search_items():
             "barcode": clean(row[c["barcode"]]),
             "kosher": clean(row[c["kosher"]]),
             "passover": "פסח" if is_yes(row[c["passover"]]) else "",
-            "cartonsOnly": False,
+            "cartonsOnly": is_yes(row[CARTONS_ONLY_COLUMN]) if CARTONS_ONLY_COLUMN in df.columns else False,
             "expiryDate": expiry_preview,
             "weight": weight,
             "packagesInfo": packages_info,
