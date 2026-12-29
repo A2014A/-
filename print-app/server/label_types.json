@@ -54,7 +54,8 @@
     "dates": false,
     "group": "מדבקות לפסח",
     "enabled": true,
-    "allowedUsers": ["yehuda", "office1", "office2"]
+    "allowedUsers": ["yehuda", "office1", "office2"],
+    "requiresPesachKosher": ["חתם סופר ב\"ב"]
   },
   {
     "key": "pesach_landa_beit_yosef",
@@ -67,7 +68,8 @@
     "dates": false,
     "group": "מדבקות לפסח",
     "enabled": true,
-    "allowedUsers": ["yehuda", "office1", "office2"]
+    "allowedUsers": ["yehuda", "office1", "office2"],
+    "requiresPesachKosher": ["בית יוסף"]
   },
   {
     "key": "pesach_landa_beit_yosef_kitniyot",
@@ -80,6 +82,7 @@
     "dates": false,
     "group": "מדבקות לפסח",
     "enabled": true,
-    "allowedUsers": ["yehuda", "office1", "office2"]
+    "allowedUsers": ["yehuda", "office1", "office2"],
+    "requiresPesachKosher": ["בית יוסף"]
   }
 ]

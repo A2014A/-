@@ -120,6 +120,10 @@ def _validate_label_type(t) -> bool:
     if allowed is not None and (not isinstance(allowed, list) or any(not isinstance(u, str) for u in allowed)):
         logging.warning(f"label_types.json: allowedUsers חייב להיות רשימת שמות - מדלגים על {t['key']}")
         return False
+    req = t.get("requiresPesachKosher")
+    if req is not None and (not isinstance(req, list) or not req or any(not isinstance(x, str) or not x.strip() for x in req)):
+        logging.warning(f"label_types.json: requiresPesachKosher חייב להיות רשימת כשרויות - מדלגים על {t['key']}")
+        return False
     fields = t.get("fields")
     if not isinstance(fields, list) or not fields or any(f not in ITEM_FIELDS for f in fields):
         logging.warning(f"label_types.json: fields לא תקין בסוג {t['key']} (מותר: {sorted(ITEM_FIELDS)})")
@@ -190,6 +194,16 @@ EXCEL_COLUMNS = {
 }
 # עמודה לא חובה: "כן" = המוצר נמכר רק בקרטון סגור, והאפליקציה עוברת אוטומטית למדבקת קרטון
 CARTONS_ONLY_COLUMN = "קרטונים בלבד"
+# עמודה לא חובה: כשרות לפסח של המוצר. סוג מדבקה עם requiresPesachKosher מודפס רק
+# אם הכשרות כאן מתאימה (למשל מדבקת "חתם סופר" רק למוצר עם כשרות פסח חתם סופר ב"ב).
+PESACH_KOSHER_COLUMN = "כשרות לפסח"
+
+
+def pesach_kosher_matches(value: str, prefixes) -> bool:
+    """value יכול להכיל כמה כשרויות מופרדות ב-'/'. מספיק שאחת מתחילה באחת הקידומות."""
+    norm = lambda x: str(x).replace("\u05f4", '"').replace("\u201d", '"').strip()
+    parts = [norm(p) for p in re.split(r"/", value or "") if norm(p)]
+    return any(part.startswith(norm(pre)) for part in parts for pre in prefixes)
 
 # ---------------------------------------------------------------
 # יומן עבודות קבוע (SQLite) - מונע הדפסה כפולה גם אחרי הפעלה מחדש
@@ -573,6 +587,20 @@ def webhook():
             if lt and not user_may_print(lt, key_owner):
                 logging.warning(f"job {job_id}: '{key_owner}' ניסה להדפיס {template_key} בלי הרשאה")
                 return make_response("error", job_id, f"אין לך הרשאה להדפיס מדבקות מסוג '{lt['name']}'", "NOT_ALLOWED", 403)
+
+        # מדבקות כשרות לפסח (requiresPesachKosher ב-label_types.json): רק למוצר שבקובץ הפריטים
+        # יש לו כשרות לפסח מתאימה. חל רק על סוגי standalone_ - JP Quality לא שולחת אותם.
+        if template_key.startswith("standalone_"):
+            lt_req = next((t for t in load_label_types() if t["templateKey"] == template_key), None)
+            prefixes = (lt_req or {}).get("requiresPesachKosher")
+            if prefixes:
+                row = lookup_item_by_sku(data.get("sku")) if data.get("sku") else None
+                value = clean(row[PESACH_KOSHER_COLUMN]) if row is not None and PESACH_KOSHER_COLUMN in row.index else ""
+                if not pesach_kosher_matches(value, prefixes):
+                    have = f"כשרות לפסח של המוצר: {value}" if value else "למוצר אין כשרות לפסח בקובץ הפריטים"
+                    msg = f"אי אפשר להדפיס '{lt_req['name']}' למוצר הזה. {have}"
+                    logging.warning(f"job {job_id}: {msg}")
+                    return make_response("error", job_id, msg, "PESACH_KOSHER_MISMATCH", 403)
 
         try:
             quantity = int(job.get("quantity", 1))
