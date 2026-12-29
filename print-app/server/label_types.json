@@ -69,7 +69,7 @@
     "group": "מדבקות לפסח",
     "enabled": true,
     "allowedUsers": ["yehuda", "office1", "office2"],
-    "requiresPesachKosher": ["בית יוסף"]
+    "requiresPesachKosher": ["בית יוסף - ללא חשש"]
   },
   {
     "key": "pesach_landa_beit_yosef_kitniyot",
@@ -83,6 +83,6 @@
     "group": "מדבקות לפסח",
     "enabled": true,
     "allowedUsers": ["yehuda", "office1", "office2"],
-    "requiresPesachKosher": ["בית יוסף"]
+    "requiresPesachKosher": ["בית יוסף - קטניות"]
   }
 ]
