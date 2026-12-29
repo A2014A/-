@@ -277,6 +277,24 @@ def fix_bidi_mixed_latin(text: str) -> str:
     )
 
 
+def fix_bidi_standalone(text: str) -> str:
+    """
+    כמו fix_bidi_mixed_latin, אבל לתוויות הכלי העצמאי בלבד (standalone_*).
+    קטע לועזי עם סימנים בתוכו (A/9, 6X2.5, FINE) נשמר כיחידה אחת משמאל לימין:
+    עטיפה ב-RLM + LRE ... PDF + RLM. בלי זה "תירס גרעינים A/9 - עדה חרדית"
+    הודפס "9/ - עדה חרדיתAתירס גרעינים". מספרים בלי אותיות לועזיות לא נעטפים.
+    JP Quality ממשיכה להשתמש ב-fix_bidi_mixed_latin בלי שינוי.
+    """
+    if not text:
+        return text
+    RLM, LRE, PDF = "\u200f", "\u202a", "\u202c"
+    return re.sub(
+        r"[A-Za-z0-9]+(?:[ ./,%*:+\-]+[A-Za-z0-9]+)*",
+        lambda m: RLM + LRE + m.group(0) + PDF + RLM if re.search(r"[A-Za-z]", m.group(0)) else m.group(0),
+        text,
+    )
+
+
 def verify_signature(payload: bytes, timestamp: str, signature: str) -> bool:
     signed_content = f"{timestamp}.".encode() + payload
     expected = hmac.new(SECRET.encode(), signed_content, hashlib.sha256).hexdigest()
@@ -597,7 +615,8 @@ def webhook():
                     if field in RTL_FIX_FIELDS:
                         value = fix_rtl_leading_digit(value)
                     if field in BIDI_MIXED_FIELDS:
-                        value = fix_bidi_mixed_latin(value)
+                        value = (fix_bidi_standalone(value) if template_key.startswith("standalone_")
+                                 else fix_bidi_mixed_latin(value))
                     try:
                         fmt.SetNamedSubStringValue(field, value)
                     except Exception as e:
