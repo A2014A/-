@@ -229,10 +229,12 @@ export default function StickersScreen() {
             <Label>סוג מדבקה</Label>
             {labelTypes.length === 0 ? (
               <Hint>אין לך הרשאה להדפיס מדבקות. פנה למנהל.</Hint>
-            ) : selected.cartonsOnly ? (
-              <Hint>פריט זה מודפס בקרטונים בלבד.</Hint>
             ) : (
-              groupLabelTypes(labelTypes).map((g) => (
+              <>
+              {selected.cartonsOnly ? (
+                <Hint>נמכר בקרטונים בלבד: נבחרה מדבקת קרטון. לשקית הפנימית אפשר לבחור "שקיות".</Hint>
+              ) : null}
+              {groupLabelTypes(labelTypes).map((g) => (
                 <View key={g.group} style={{ gap: 8 }}>
                   {g.group ? <Hint>{g.group}</Hint> : null}
                   <View style={styles.row}>
@@ -251,7 +253,8 @@ export default function StickersScreen() {
                     ))}
                   </View>
                 </View>
-              ))
+              ))}
+              </>
             )}
 
             {type ? (

@@ -39,6 +39,7 @@
 <div class="actions" id="actions">
   <div id="typeChoice">
     <p>לאיזה סוג מדבקה?</p>
+    <p class="hint-msg" id="cartonsOnlyNote" style="display:none">נמכר בקרטונים בלבד: בדרך כלל "קרטונים". לשקית הפנימית בחרו "שקיות".</p>
     <!-- הכפתורים נבנים מ-/label-types (label_types.json בשרת) -->
     <div id="typeButtons"></div>
   </div>
@@ -200,11 +201,9 @@ function selectItem(item, el) {
   document.getElementById("status").textContent = "";
   document.getElementById("skipDates").checked = false;
 
-  if (item.cartonsOnly) {
-    selectType(CARTONS_ONLY_KEY);
-  } else {
-    document.getElementById("typeChoice").style.display = "block";
-  }
+  // "קרטונים בלבד" לא חוסם סוגים אחרים - צריך גם מדבקה לשקית הפנימית
+  document.getElementById("typeChoice").style.display = "block";
+  document.getElementById("cartonsOnlyNote").style.display = item.cartonsOnly ? "block" : "none";
 }
 
 function selectType(type) {
