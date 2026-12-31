@@ -219,6 +219,11 @@ export default function StickersScreen() {
                   מק"ט: {item.sku} · ברקוד: {item.barcode || "-"} · כשרות: {item.kosher || "-"}
                   {item.passover ? ` · ${item.passover}` : ""}
                 </Text>
+                {item.pickLocation ? (
+                  <Text style={{ fontSize: font.body, fontWeight: "700", color: colors.accent, textAlign: START }}>
+                    📍 מיקום ליקוט: {item.pickLocation}
+                  </Text>
+                ) : null}
               </Pressable>
             );
           })}

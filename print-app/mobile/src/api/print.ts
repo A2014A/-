@@ -14,6 +14,7 @@ export type Item = {
   expiryDate: string;
   weight: string;
   packagesInfo: string;
+  pickLocation?: string; // מיקום ליקוט במחסן - לתצוגה בלבד, לא נשלח למדבקה
 };
 
 /** סוג מדבקה כפי שמוחזר מ-GET /label-types (label_types.json בשרת). */

@@ -31,6 +31,7 @@ import win32com.client, pythoncom, hmac, hashlib, json, logging, os, pathlib, re
 
 from api_keys import load_api_keys, check_api_key
 from history_db import ensure_history_columns, record_job, load_history_admins, query_history
+from pick_locations import pick_location_text
 
 load_dotenv()
 app = Flask(__name__)
@@ -442,6 +443,7 @@ def search_items():
             "expiryDate": expiry_preview,
             "weight": weight,
             "packagesInfo": packages_info,
+            "pickLocation": pick_location_text(clean(row[c["sku"]])),  # לתצוגה בלבד, לא נשלח למדבקה
         })
 
     return jsonify(results)
